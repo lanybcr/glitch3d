@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precificação 3D</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f13;
+    --bg2: #18181f;
+    --bg3: #1e1e28;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e8e8f0;
+    --text2: #888898;
+    --text3: #55556a;
+    --accent: #4f8ef7;
+    --accent-bg: rgba(79,142,247,0.12);
+    --green: #3ecf8e;
+    --green-bg: rgba(62,207,142,0.1);
+    --red: #f76f6f;
+    --red-bg: rgba(247,111,111,0.1);
+    --amber: #f7c94f;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: linear-gradient(135deg, #0a0a12 0%, #141420 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 24px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .app-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(79,142,247,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .app-header h1 {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 500;
+    color: #fff;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .app-header h1 .tag {
+    font-size: 11px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid rgba(79,142,247,0.3);
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    font-weight: 400;
+  }
+  .app-header p {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+    font-family: var(--mono);
+  }
+
+  /* LAYOUT */
+  .container { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* CONFIG BOX */
+  .config-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+  }
+
+  /* FIELD */
+  .field { flex: 1; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 5px;
+    font-family: var(--mono);
+    letter-spacing: 0.3px;
+  }
+  .field input[type="number"],
+  .field input[type="text"] {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .row { display: flex; gap: 10px; }
+
+  /* CARD */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-header input.nome {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: text;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    border: 1px solid rgba(79,142,247,0.2);
+  }
+  .btn-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 15px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    transition: color 0.15s, background 0.15s;
+    line-height: 1;
+  }
+  .btn-del:hover { color: var(--red); background: var(--red-bg); }
+  .chevron { font-size: 11px; color: var(--text3); transition: transform 0.2s; }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* CARD BODY */
+  .card-body {
+    padding: 0 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .card-body .field input[type="number"] {
+    background: var(--bg);
+  }
+
+  /* METRICS GRID */
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+  .metric {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+  .metric .ml {
+    font-size: 10px;
+    color: var(--text3);
+    font-family: var(--mono);
+    letter-spacing: 0.3px;
+    margin-bottom: 3px;
+  }
+  .metric .mv {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    font-family: var(--mono);
+  }
+  .metric .mv.blue { color: var(--accent); }
+  .metric .mv.amber { color: var(--amber); }
+
+  /* PROPOSTA ROW */
+  .proposta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+  .proposta-row label {
+    font-size: 11px;
+    color: var(--text2);
+    white-space: nowrap;
+    font-family: var(--mono);
+  }
+  .proposta-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--green);
+    min-width: 0;
+  }
+  .proposta-row .unit {
+    font-size: 11px;
+    color: var(--text3);
+    white-space: nowrap;
+    font-family: var(--mono);
+  }
+
+  /* ADD BTN */
+  .add-btn {
+    width: 100%;
+    padding: 11px;
+    background: transparent;
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius);
+    color: var(--text3);
+    font-size: 13px;
+    font-family: var(--sans);
+    cursor: pointer;
+    margin-top: 4px;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .add-btn:hover { color: var(--text); border-color: var(--accent); background: var(--accent-bg); }
+
+  /* TOTAIS */
+  .totais {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .totais-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .totais-row:last-child { border-bottom: none; }
+  .totais-row .tl {
+    font-size: 13px;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+  .totais-row .tv {
+    font-size: 14px;
+    font-weight: 500;
+    font-family: var(--mono);
+    color: var(--text);
+  }
+  .tv.green { color: var(--green); }
+  .tv.red { color: var(--red); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>Precificação 3D <span class="tag">CALCULADORA</span></h1>
+  <p>// custo + margem + proposta</p>
+</div>
+
+<div class="container">
+  <div class="section-title">Configuração global</div>
+  <div class="config-box">
+    <div class="field">
+      <label>CLT Impressora (R$/h)</label>
+      <input type="number" id="clt" value="2" step="0.1" oninput="render()">
+    </div>
+    <div class="field">
+      <label>Filamento 1kg (R$)</label>
+      <input type="number" id="fil1kg" value="100" step="1" oninput="render()">
+    </div>
+  </div>
+
+  <div class="section-title" id="items-title">Itens</div>
+  <div id="items-list"></div>
+  <button class="add-btn" onclick="addItem()">+ Adicionar item</button>
+
+  <div class="section-title">Resumo do orçamento</div>
+  <div class="totais" id="totais"></div>
+
+  <div class="footer">precificacao3d.html — gerado por Claude</div>
+</div>
+
+<script>
+let items = [
+  { id:1, nome:'Deflagra', qtd:'10', fil:'59', tempo:'251', extra:'6', proposta:'400', open:false },
+  { id:2, nome:'CT Core Anilha', qtd:'11', fil:'94', tempo:'196', extra:'4.4', proposta:'250', open:false },
+  { id:3, nome:'CT Core Kettlebell', qtd:'35', fil:'186', tempo:'742', extra:'14', proposta:'251', open:false },
+  { id:4, nome:'Chaveiros Coxinha', qtd:'30', fil:'86', tempo:'425', extra:'12', proposta:'300', open:false },
+];
+let nid = 10;
+
+function calc(it) {
+  const clt = parseFloat(document.getElementById('clt').value) || 2;
+  const f1kg = parseFloat(document.getElementById('fil1kg').value) || 100;
+  const qtd = parseFloat(it.qtd) || 0;
+  const fil = parseFloat(it.fil) || 0;
+  const tempo = parseFloat(it.tempo) || 0;
+  const extra = parseFloat(it.extra) || 0;
+  const proposta = parseFloat(it.proposta) || 0;
+  const cFil = (fil / 1000) * f1kg;
+  const cImp = (tempo / 60) * clt;
+  const cMesa = cFil + cImp + extra;
+  const cUnit = qtd > 0 ? cMesa / qtd : 0;
+  return { cMesa, cUnit, f3: cMesa*3, f4: cMesa*4, f5: cMesa*5, proposta, propUnit: qtd > 0 ? proposta/qtd : 0 };
+}
+
+const fmt = n => 'R$ ' + n.toFixed(2).replace('.', ',');
+
+function render() {
+  document.getElementById('items-title').textContent = `Itens (${items.length})`;
+  const list = document.getElementById('items-list');
+  list.innerHTML = items.map(it => {
+    const c = calc(it);
+    const badge = parseFloat(it.proposta) > 0 ? parseFloat(it.proposta) : c.cMesa;
+    return `
+    <div class="card">
+      <div class="card-header" onclick="toggle(${it.id})">
+        <input class="nome" value="${it.nome.replace(/"/g,'&quot;')}" onclick="event.stopPropagation()" oninput="upd(${it.id},'nome',this.value)" />
+        <span class="badge">${fmt(badge)}</span>
+        <button class="btn-del" onclick="event.stopPropagation();del(${it.id})" title="Excluir">✕</button>
+        <span class="chevron ${it.open ? 'open' : ''}">▼</span>
+      </div>
+      ${it.open ? `
+      <div class="card-body">
+        <div class="row">
+          <div class="field"><label>Qtd (mesa)</label><input type="number" value="${it.qtd}" oninput="upd(${it.id},'qtd',this.value)"></div>
+          <div class="field"><label>Filamento (g)</label><input type="number" value="${it.fil}" oninput="upd(${it.id},'fil',this.value)"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Tempo (min)</label><input type="number" value="${it.tempo}" oninput="upd(${it.id},'tempo',this.value)"></div>
+          <div class="field"><label>Outros custos (R$)</label><input type="number" value="${it.extra}" oninput="upd(${it.id},'extra',this.value)"></div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="ml">Custo mesa</div><div class="mv">${fmt(c.cMesa)}</div></div>
+          <div class="metric"><div class="ml">Custo unit.</div><div class="mv">${fmt(c.cUnit)}</div></div>
+          <div class="metric"><div class="ml">Fator 3×</div><div class="mv blue">${fmt(c.f3)}</div></div>
+          <div class="metric"><div class="ml">Fator 4×</div><div class="mv blue">${fmt(c.f4)}</div></div>
+          <div class="metric"><div class="ml">Fator 5×</div><div class="mv blue">${fmt(c.f5)}</div></div>
+          <div class="metric"><div class="ml">Vl. un. (3×)</div><div class="mv amber">${fmt(c.cUnit * 3)}</div></div>
+        </div>
+        <div class="proposta-row">
+          <label>Proposta total (R$)</label>
+          <input type="number" value="${it.proposta}" oninput="upd(${it.id},'proposta',this.value)">
+          <span class="unit">${fmt(c.propUnit)}/un</span>
+        </div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+
+  let tCusto = 0, tProp = 0;
+  items.forEach(it => { const c = calc(it); tCusto += c.cMesa; tProp += c.proposta; });
+  const lucro = tProp - tCusto;
+  document.getElementById('totais').innerHTML = `
+    <div class="totais-row"><span class="tl">Custo total</span><span class="tv">${fmt(tCusto)}</span></div>
+    <div class="totais-row"><span class="tl">Proposta total</span><span class="tv">${fmt(tProp)}</span></div>
+    <div class="totais-row"><span class="tl">Lucro estimado</span><span class="tv ${lucro >= 0 ? 'green' : 'red'}">${fmt(lucro)}</span></div>`;
+}
+
+function toggle(id) { items = items.map(it => it.id === id ? {...it, open: !it.open} : it); render(); }
+function upd(id, field, val) { items = items.map(it => it.id === id ? {...it, [field]: val} : it); render(); }
+function del(id) { if(confirm('Excluir este item?')) { items = items.filter(it => it.id !== id); render(); } }
+function addItem() {
+  items.push({ id: nid++, nome: 'Novo item', qtd: '1', fil: '50', tempo: '60', extra: '0', proposta: '0', open: true });
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
